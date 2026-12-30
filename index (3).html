@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل النور — نظام النتائج (نسخة تجريبية)</title>
+<style>
+  :root{--ink:#12324a;--blue:#0d6b8a;--teal:#0f8f7a;--bg:#f2f6f8;--line:#d7e2e8;--warn:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .demo-banner{background:#fef3c7;color:#7c2d12;border-bottom:1px solid #fcd34d;padding:8px 14px;font-size:14px;text-align:center;font-weight:600}
+  header{background:linear-gradient(135deg,#0d6b8a,#0f8f7a);color:#fff;padding:18px 16px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  nav.tabs{display:flex;gap:8px;margin:14px 0}
+  nav.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:15px;cursor:pointer;color:var(--ink)}
+  nav.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  section{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  section.on{display:block}
+  h2{margin:0 0 12px;font-size:17px}
+  label{display:block;font-size:13px;margin:10px 0 4px;color:#42596b}
+  input[type=text],input[type=tel]{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .checks label{display:flex;gap:8px;align-items:center;background:#f7fafb;border:1px solid var(--line);border-radius:9px;padding:9px;margin:0;font-size:14px;color:var(--ink)}
+  .btn{display:inline-block;margin-top:14px;padding:11px 18px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+  .btn.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .btn.warn{background:#b91c1c}
+  .code-box{margin-top:14px;border:2px dashed var(--teal);border-radius:12px;padding:14px;background:#f0fdf9}
+  .code{font-size:34px;font-weight:700;letter-spacing:8px;color:var(--teal);text-align:center;margin:6px 0}
+  .link{word-break:break-all;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;direction:ltr;text-align:left}
+  .msg{margin-top:10px;font-size:14px;color:#b91c1c}
+  .ok{color:var(--teal)}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:right}
+  th{background:#f7fafb;font-size:13px;color:#42596b}
+  .badge{display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+  .rep-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--blue);padding-bottom:10px}
+  .rep-head h3{margin:0;font-size:17px}
+  .rep-head div{font-size:13px;color:#42596b}
+  .muted{color:#6b7f8d;font-size:12px}
+  @media print{
+    nav.tabs,.btn,header p{display:none}
+    #patForm{display:none!important}
+    body{background:#fff}
+    section{display:none!important;border:0;padding:0}
+    section.on{display:block!important}
+    header{background:#fff;color:var(--ink);border-bottom:2px solid var(--blue)}
+  }
+</style>
+<script src="qrlib.js"></script>
+</head>
+<body>
+<div class="demo-banner">نسخة تجريبية للعرض فقط — بيانات وهمية بالكامل، ولا تحتوي أي بيانات مرضى حقيقية</div>
+<header>
+  <h1>معمل النور للتحاليل الطبية</h1>
+  <p>نظام النتائج — نموذج تجريبي يعمل بدون سيرفر</p>
+</header>
+<div class="wrap">
+  <nav class="tabs">
+    <button data-tab="rec" class="on">استقبال</button>
+    <button data-tab="pat">المريض</button>
+    <button data-tab="adm">الإدارة</button>
+  </nav>
+
+  <section id="rec" class="on">
+    <h2>تسجيل تحاليل جديدة</h2>
+    <label>اسم المريض (تجريبي)</label>
+    <input type="text" id="name" placeholder="مثال: محمد أحمد — اسم تجريبي">
+    <label>رقم الموبايل</label>
+    <input type="tel" id="phone" placeholder="01xxxxxxxxx">
+    <label>التحاليل المطلوبة</label>
+    <div class="checks" id="checks"></div>
+    <button class="btn" id="save">تسجيل وإصدار كود</button>
+    <div class="msg" id="recMsg"></div>
+    <div class="code-box" id="out" style="display:none">
+      <div style="font-size:13px;color:#42596b">كود متابعة النتيجة</div>
+      <div class="code" id="outCode">0000</div>
+      <div class="muted">ابعت الرابط ده للمريض على واتساب — التقرير كله جوّاه، ويفتح على أي جهاز.</div>
+      <div class="link" id="outLink"></div>
+      <div id="qr" style="text-align:center;margin-top:12px"></div>
+      <div class="muted" id="qrNote" style="text-align:center"></div>
+      <button class="btn alt" id="copy">نسخ الرابط</button>
+      <button class="btn alt" id="printRec">طباعة الإيصال</button>
+    </div>
+  </section>
+
+  <section id="pat">
+    <div id="patForm">
+    <h2>الاستعلام عن نتيجة</h2>
+    <label>كود المتابعة (4 أرقام)</label>
+    <input type="text" id="pcode" inputmode="numeric" maxlength="4" placeholder="0000">
+    <label>رقم الموبايل المسجل</label>
+    <input type="tel" id="pphone" placeholder="01xxxxxxxxx">
+    <button class="btn" id="show">عرض النتيجة</button>
+    </div>
+    <div class="msg" id="patMsg"></div>
+    <div id="report"></div>
+  </section>
+
+  <section id="adm">
+    <h2>الإدارة — التسجيلات التجريبية</h2>
+    <div class="muted">كل البيانات هنا محفوظة في متصفح هذا الجهاز فقط (localStorage) لأغراض العرض.</div>
+    <div id="admList"></div>
+    <button class="btn warn" id="clear">مسح البيانات التجريبية</button>
+  </section>
+</div>
+<script>
+(function(){
+  var TESTS=[
+    {id:'cbc',n:'صورة دم كاملة (CBC)',v:'4.9',u:'مليون/مم³',r:'4.0 – 5.5'},
+    {id:'fbs',n:'سكر صائم',v:'96',u:'mg/dL',r:'70 – 100'},
+    {id:'lft',n:'وظائف كبد (ALT)',v:'28',u:'U/L',r:'حتى 45'},
+    {id:'kft',n:'وظائف كلى (Creatinine)',v:'0.9',u:'mg/dL',r:'0.6 – 1.2'},
+    {id:'lip',n:'دهون الدم (LDL)',v:'112',u:'mg/dL',r:'حتى 130'},
+    {id:'vitd',n:'فيتامين د',v:'24',u:'ng/mL',r:'30 – 100'}
+  ];
+  var KEY='alnour_demo_v1';
+  var $=function(id){return document.getElementById(id)};
+
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+  function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+  function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function dec(s){try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}}
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+
+  var checks=$('checks');
+  TESTS.forEach(function(t){
+    var l=document.createElement('label');
+    l.innerHTML='<input type="checkbox" value="'+t.id+'"> <span>'+t.n+'</span>';
+    checks.appendChild(l);
+  });
+
+  function tab(id){
+    ['rec','pat','adm'].forEach(function(x){
+      document.getElementById(x).className=(x===id?'on':'');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'),function(b){
+      b.className=(b.getAttribute('data-tab')===id?'on':'');
+    });
+    if(id==='adm') renderAdm();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'),function(b){
+    b.onclick=function(){tab(b.getAttribute('data-tab'))};
+  });
+
+  var current=null;
+  $('save').onclick=function(){
+    var name=$('name').value.trim(), phone=$('phone').value.trim();
+    var picked=Array.prototype.filter.call(checks.querySelectorAll('input'),function(c){return c.checked}).map(function(c){return c.value});
+    $('recMsg').textContent='';
+    if(!name){$('recMsg').textContent='اكتب اسم المريض (اسم تجريبي).';return}
+    if(!/^0[0-9]{9,10}$/.test(phone)){$('recMsg').textContent='رقم الموبايل لازم يبدأ بـ 0 ويكون 10 أو 11 رقم.';return}
+    if(!picked.length){$('recMsg').textContent='اختار تحليل واحد على الأقل.';return}
+    var code=String(Math.floor(1000+Math.random()*9000));
+    var rec={
+      code:code, name:name, phone:phone, date:today(),
+      items:TESTS.filter(function(t){return picked.indexOf(t.id)>-1}).map(function(t){return {n:t.n,v:t.v,u:t.u,r:t.r}})
+    };
+    var all=load(); all.push(rec); save(all);
+    current=rec;
+    var link=location.origin+location.pathname+'?r='+enc(rec);
+    $('outCode').textContent=code;
+    $('outLink').textContent=link;
+    $('out').style.display='block';
+    $('out').setAttribute('data-link',link);
+    renderQR(link);
+    renderAdm();
+  };
+
+  $('copy').onclick=function(){
+    var link=$('out').getAttribute('data-link');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link);}
+    else{var t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+    $('copy').textContent='تم النسخ';
+    setTimeout(function(){$('copy').textContent='نسخ الرابط'},1500);
+  };
+  $('printRec').onclick=function(){
+    var w=window.open('','_blank');
+    if(!w){window.print();return}
+    w.document.write('<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إيصال</title></head><body style="font-family:Tahoma,Arial;padding:24px">'+
+      '<h2>معمل النور للتحاليل الطبية</h2><p>إيصال تسجيل تحاليل (نسخة تجريبية)</p><hr>'+
+      '<p><b>الاسم:</b> '+current.name+'</p><p><b>الموبايل:</b> '+current.phone+'</p>'+
+      '<p><b>التاريخ:</b> '+current.date+'</p><p><b>كود المتابعة:</b> '+current.code+'</p>'+
+      '<p><b>التحاليل:</b> '+current.items.map(function(i){return i.n}).join('، ')+'</p>'+
+      '<div style="margin-top:10px">'+(qrSvg(location.origin+location.pathname+'?r='+enc(current))||'')+'</div>'+
+      '<p style="font-size:12px;color:#666">نسخة تجريبية — بيانات وهمية</p></body></html>');
+    w.document.close(); w.print();
+  };
+
+  function qrSvg(text){
+    if(typeof qrcode!=='function'){return null}
+    try{
+      var qr=qrcode(0,'L'); qr.addData(text); qr.make();
+      return qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+    }catch(e){return null}
+  }
+  function renderQR(text){
+    var svg=qrSvg(text), box=$('qr'), note=$('qrNote');
+    if(!svg){box.innerHTML='';note.textContent='تعذر توليد الكود — استخدم الرابط.';return}
+    box.innerHTML=svg;
+    var el=box.querySelector('svg'); if(el){el.style.width='190px';el.style.height='190px';el.style.background='#fff'}
+    note.textContent='امسح الكود بالموبايل لفتح التقرير';
+  }
+
+  var prefill=null;
+  var q=new URLSearchParams(location.search).get('r');
+  if(q){
+    var rec=dec(q);
+    if(rec&&rec.code){prefill=rec;$('pcode').value=rec.code;
+      $('patMsg').className='msg ok';
+      $('patMsg').textContent='الرابط فيه تقرير جاهز. اكتب رقم الموبايل لعرض النتيجة.';
+      tab('pat');
+    }
+  }
+
+  $('show').onclick=function(){
+    var code=$('pcode').value.trim(), phone=$('pphone').value.trim();
+    $('patMsg').className='msg'; $('patMsg').textContent=''; $('report').innerHTML='';
+    var rec=null;
+    if(prefill&&prefill.code===code){rec=prefill}
+    else{rec=load().filter(function(r){return r.code===code}).pop()||null}
+    if(!rec){$('patMsg').textContent='مفيش تسجيل بالكود ده على الجهاز.';return}
+    if(rec.phone!==phone){$('patMsg').textContent='رقم الموبايل مش مطابق للكود.';return}
+    render(rec);
+  };
+
+  function render(rec){
+    var h='<div class="rep-head"><div><h3>تقرير تحاليل — '+rec.name+'</h3>'+
+      '<div>كود المتابعة: '+rec.code+' · التاريخ: '+rec.date+'</div></div>'+
+      '<div><span class="badge">مكتمل</span></div></div>'+
+      '<table><thead><tr><th>التحليل</th><th>النتيجة</th><th>الوحدة</th><th>المدى الطبيعي</th></tr></thead><tbody>';
+    rec.items.forEach(function(i){
+      h+='<tr><td>'+i.n+'</td><td><b>'+i.v+'</b></td><td>'+i.u+'</td><td>'+i.r+'</td></tr>';
+    });
+    h+='</tbody></table>'+
+      '<div class="muted" style="margin-top:10px">نسخة تجريبية للعرض — القيم وهمية ولا تُستخدم في أي قرار طبي.</div>'+
+      '<button class="btn" onclick="window.print()">طباعة / حفظ PDF</button>';
+    $('report').innerHTML=h;
+  }
+
+  function renderAdm(){
+    var all=load();
+    if(!all.length){$('admList').innerHTML='<div class="muted" style="margin-top:10px">لا توجد تسجيلات بعد.</div>';return}
+    var h='<table><thead><tr><th>الكود</th><th>الاسم</th><th>الموبايل</th><th>التاريخ</th><th>عدد التحاليل</th></tr></thead><tbody>';
+    all.slice().reverse().forEach(function(r){
+      var m=r.phone.slice(0,3)+'****'+r.phone.slice(-2);
+      h+='<tr><td><b>'+r.code+'</b></td><td>'+r.name+'</td><td dir="ltr" style="text-align:right">'+m+'</td><td>'+r.date+'</td><td>'+r.items.length+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    $('admList').innerHTML=h;
+  }
+  $('clear').onclick=function(){
+    if(confirm('مسح كل التسجيلات التجريبية من هذا المتصفح؟')){localStorage.removeItem(KEY);renderAdm();}
+  };
+  renderAdm();
+})();
+</script>
+</body>
+</html>
