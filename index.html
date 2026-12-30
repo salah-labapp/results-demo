@@ -47,6 +47,7 @@
     header{background:#fff;color:var(--ink);border-bottom:2px solid var(--blue)}
   }
 </style>
+<script src="qrlib.js"></script>
 </head>
 <body>
 <div class="demo-banner">نسخة تجريبية للعرض فقط — بيانات وهمية بالكامل، ولا تحتوي أي بيانات مرضى حقيقية</div>
@@ -76,6 +77,8 @@
       <div class="code" id="outCode">0000</div>
       <div class="muted">ابعت الرابط ده للمريض على واتساب — التقرير كله جوّاه، ويفتح على أي جهاز.</div>
       <div class="link" id="outLink"></div>
+      <div id="qr" style="text-align:center;margin-top:12px"></div>
+      <div class="muted" id="qrNote" style="text-align:center"></div>
       <button class="btn alt" id="copy">نسخ الرابط</button>
       <button class="btn alt" id="printRec">طباعة الإيصال</button>
     </div>
@@ -158,6 +161,7 @@
     $('outLink').textContent=link;
     $('out').style.display='block';
     $('out').setAttribute('data-link',link);
+    renderQR(link);
     renderAdm();
   };
 
@@ -176,9 +180,25 @@
       '<p><b>الاسم:</b> '+current.name+'</p><p><b>الموبايل:</b> '+current.phone+'</p>'+
       '<p><b>التاريخ:</b> '+current.date+'</p><p><b>كود المتابعة:</b> '+current.code+'</p>'+
       '<p><b>التحاليل:</b> '+current.items.map(function(i){return i.n}).join('، ')+'</p>'+
+      '<div style="margin-top:10px">'+(qrSvg(location.origin+location.pathname+'?r='+enc(current))||'')+'</div>'+
       '<p style="font-size:12px;color:#666">نسخة تجريبية — بيانات وهمية</p></body></html>');
     w.document.close(); w.print();
   };
+
+  function qrSvg(text){
+    if(typeof qrcode!=='function'){return null}
+    try{
+      var qr=qrcode(0,'L'); qr.addData(text); qr.make();
+      return qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+    }catch(e){return null}
+  }
+  function renderQR(text){
+    var svg=qrSvg(text), box=$('qr'), note=$('qrNote');
+    if(!svg){box.innerHTML='';note.textContent='تعذر توليد الكود — استخدم الرابط.';return}
+    box.innerHTML=svg;
+    var el=box.querySelector('svg'); if(el){el.style.width='190px';el.style.height='190px';el.style.background='#fff'}
+    note.textContent='امسح الكود بالموبايل لفتح التقرير';
+  }
 
   var prefill=null;
   var q=new URLSearchParams(location.search).get('r');
